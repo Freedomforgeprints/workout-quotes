@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Grind — Workout Quotes</title>
+  <meta name="theme-color" content="#0b132b">
+  <style>
+    :root{
+      --bg:#0b132b;        /* deep navy */
+      --fg:#e6edf3;        /* soft white */
+      --accent:#2a9d8f;    /* teal */
+      --accent2:#e76f51;   /* warm orange */
+      --muted:#9aa4af;
+      --card:#0f1b3d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--fg);
+      background: linear-gradient(180deg, var(--bg), #0d1737 40%, #081022 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .wrap{
+      width:100%;
+      max-width:720px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      color:var(--muted); font-size:14px; letter-spacing:.05em;
+      text-transform:uppercase;
+      margin-bottom:16px; opacity:.9;
+    }
+    .flag{font-size:16px}
+    .card{
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      padding:24px;
+      backdrop-filter: blur(6px);
+    }
+    .heading{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:8px;
+    }
+    .title{font-weight:700; font-size:18px; color:var(--muted); letter-spacing:.03em}
+    .chip{
+      padding:6px 10px; border-radius:999px; background:rgba(42,157,143,.15); color:#b8fff0; font-size:12px; border:1px solid rgba(42,157,143,.35)
+    }
+    blockquote{
+      margin:8px 0 18px 0; padding:0;
+      font-size: clamp(22px, 4.8vw, 36px);
+      line-height:1.2;
+      font-weight:750;
+      letter-spacing:.01em;
+    }
+    .author{color:var(--muted); font-size:14px; margin-top:8px}
+    .btns{display:flex; gap:10px; flex-wrap:wrap}
+    button{
+      cursor:pointer;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      color:var(--fg);
+      padding:12px 14px;
+      font-weight:650;
+      font-size:15px;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease;
+    }
+    button:active{ transform: translateY(1px) scale(.99) }
+    .primary{ border-color: rgba(231,111,81,.55); background:linear-gradient(180deg, rgba(231,111,81,.18), rgba(231,111,81,.08)); }
+    .muted{ color:#d3dae2; }
+    .foot{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-top:12px; color:var(--muted); font-size:12px;
+    }
+    .hint{opacity:.9}
+    .mini{display:none}
+    /* Minimal mode (for super clean NFC view) */
+    .minimal .brand, .minimal .heading, .minimal .foot, .minimal .hint{ display:none }
+    .minimal .card{ padding:20px }
+    .minimal blockquote{ font-size: clamp(22px, 7vw, 40px) }
+    .minimal .mini{ display:block; color:#96a2ae; text-align:center; font-size:12px; margin-top:10px }
+    @media (max-width:420px){
+      .btns{flex-direction:column}
+      button{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><span class="flag">🇺🇸</span><span>Freedom Forge Prints</span></div>
+
+    <div class="card">
+      <div class="heading">
+        <div class="title">Daily Grind</div>
+        <div class="chip">Workout Motivation</div>
+      </div>
+      <blockquote id="quote">Loading motivation…</blockquote>
+      <div class="author" id="author"></div>
+
+      <div class="btns">
+        <button class="primary" id="nextBtn" aria-label="Next quote">Next quote</button>
+        <button id="copyBtn" aria-label="Copy quote">Copy</button>
+        <button id="ttsBtn" class="muted" aria-label="Read aloud">🔊 Read</button>
+      </div>
+      <div class="mini">Tap again for a new quote.</div>
+      <div class="foot">
+        <div class="hint">Tip: Add <code>?minimal=1</code> to the URL for a super-clean NFC view.</div>
+        <div id="count"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// 100% original, gym-style motivational lines to avoid licensing headaches.
+// You can edit or add more easily.
+const QUOTES = [
+  {t:"One more rep is where the change begins.", a:""},
+  {t:"You don’t need easy, you need consistent.", a:""},
+  {t:"Discipline is the bridge between goals and gains.", a:""},
+  {t:"Sweat is your body signing the contract.", a:""},
+  {t:"Small daily effort beats rare intense effort.", a:""},
+  {t:"Train for the life you promised yourself.", a:""},
+  {t:"Strong body. Stronger mind.", a:""},
+  {t:"Five seconds of courage. Start the set.", a:""},
+  {t:"Your future self is watching. Don’t quit.", a:""},
+  {t:"Motion defeats mood. Begin moving.", a:""},
+  {t:"Consistency turns effort into identity.", a:""},
+  {t:"Earn your endorphins.", a:""},
+  {t:"You won’t always be motivated. Be disciplined.", a:""},
+  {t:"Excuses burn zero calories.", a:""},
+  {t:"A year from now, thank today.", a:""},
+  {t:"Progress is a direction, not a pace.", a:""},
+  {t:"Winners do the boring work.", a:""},
+  {t:"Fatigue is a visitor. Results are residents.", a:""},
+  {t:"Build the habit. The habit builds you.", a:""},
+  {t:"You can’t cheat the grind. It knows.", a:""},
+  {t:"Hard sets. Simple plan. Repeat.", a:""},
+  {t:"Goals require reps.", a:""},
+  {t:"Comfort is overpriced.", a:""},
+  {t:"Make discipline your default.", a:""},
+  {t:"Quit the quit.", a:""},
+  {t:"Your body keeps the receipts.", a:""},
+  {t:"Strong today. Stronger tomorrow.", a:""},
+  {t:"You get ready by getting started.", a:""},
+  {t:"Be the reason you don’t miss today.", a:""},
+  {t:"Stack small wins until they’re heavy.", a:""},
+  {t:"Effort first. Feelings later.", a:""},
+  {t:"No elevator. Take the stairs—twice.", a:""},
+  {t:"Hustle humbly. Let results speak.", a:""},
+  {t:"Healthy habits are harder to break than bad ones.", a:""},
+  {t:"Chase form, not numbers. Numbers follow.", a:""},
+  {t:"Storms pass. Strength stays.", a:""},
+  {t:"Discomfort is data: you’re growing.", a:""},
+  {t:"Mind on form. Heart on fire.", a:""},
+  {t:"Energy follows action.", a:""},
+  {t:"Show up messy, leave better.", a:""},
+  {t:"Sore today. Solid tomorrow.", a:""},
+  {t:"Every rep writes your story.", a:""},
+  {t:"You’re one session away from a better mood.", a:""},
+  {t:"Build the engine, then add speed.", a:""},
+  {t:"Don’t count reps. Make reps count.", a:""},
+  {t:"You owe yourself this effort.", a:""},
+  {t:"Work your plan or wish you had.", a:""},
+  {t:"Skip perfection. Hit consistency.", a:""},
+  {t:"Muscles grow. So does belief.", a:""},
+  {t:"Be the warning label for excuses.", a:""}
+];
+
+// Shuffle with Fisher–Yates for varied session order
+let pool = QUOTES.slice();
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+shuffle(pool);
+
+const $q = document.getElementById('quote');
+const $a = document.getElementById('author');
+const $c = document.getElementById('count');
+const $next = document.getElementById('nextBtn');
+const $copy = document.getElementById('copyBtn');
+const $tts = document.getElementById('ttsBtn');
+
+let idx = 0;
+function showNext(){
+  if(idx>=pool.length){ shuffle(pool); idx=0; }
+  const {t,a} = pool[idx++];
+  $q.textContent = `“${t}”`;
+  $a.textContent = a ? `— ${a}` : "";
+  $c.textContent = `${idx}/${pool.length}`;
+  // save minimal data for pseudo "change each visit"
+  try { localStorage.setItem('lastIdx', String(idx)); } catch(e){}
+}
+
+$next.addEventListener('click', showNext);
+
+$copy.addEventListener('click', async () => {
+  try{
+    await navigator.clipboard.writeText($q.textContent + ($a.textContent? " " + $a.textContent : ""));
+    $copy.textContent = "Copied!";
+    setTimeout(() => $copy.textContent = "Copy", 1200);
+  }catch(e){
+    alert("Copy failed. Select text and copy manually.");
+  }
+});
+
+$tts.addEventListener('click', () => {
+  if(!('speechSynthesis' in window)) { alert("Text-to-speech not supported on this device."); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($q.textContent.replace(/[“”]/g,''));
+  u.rate = 1.02; u.pitch = 1.0;
+  speechSynthesis.speak(u);
+});
+
+// Minimal mode via ?minimal=1 hides chrome for cleaner NFC display
+const params = new URLSearchParams(location.search);
+if(params.get('minimal') === '1'){
+  document.body.classList.add('minimal');
+}
+
+// Initialize first view
+showNext();
+</script>
+</body>
+</html>
